@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Background Remover – Remove Image Backgrounds Online, Privately</title>
+  <meta name="description" content="Remove image backgrounds for free in seconds. 100% private – your photos never leave your device. Replace the background with a colour or your own image, erase or restore areas, and download in full quality." />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta property="og:title" content="Free Background Remover – 100% Private" />
+  <meta property="og:description" content="Remove backgrounds right in your browser. Your images are never uploaded." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
+
+  <!--
+    ============ ADS: NETWORK SCRIPT ============
+    Paste your ad network's <head> script here.
+    Google AdSense example (replace ca-pub-XXXXXXXXXXXXXXXX):
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand" aria-label="Home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M9 22l5-7 4 5 3-4 4 6z" fill="#fff"/><circle cx="12" cy="11" r="2.5" fill="#fff"/></svg>
+      <span>ClearBG</span>
+    </a>
+    <nav class="header-nav">
+      <span class="privacy-pill">🔒 Images never leave your device</span>
+    </nav>
+  </header>
+
+  <!-- ============ AD SLOT: TOP (leaderboard / responsive) ============ -->
+  <div class="ad-wrap ad-top">
+    <div class="ad-slot" data-ad-slot="top" data-ad-format="horizontal">
+      <!-- Paste ad unit code for the TOP slot here (e.g. 728x90 or responsive) -->
+    </div>
+  </div>
+
+  <main id="app">
+    <!-- ================= UPLOAD VIEW ================= -->
+    <section id="uploadView" class="upload-view">
+      <h1>Remove image background</h1>
+      <p class="lead">100% automatic and free. Everything happens in your browser — your photo is never uploaded.</p>
+
+      <label id="dropZone" class="drop-zone" tabindex="0">
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        <div class="drop-inner">
+          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M19 13v6H5v-6H3v6a2 2 0 002 2h14a2 2 0 002-2v-6zM11 4.83V16h2V4.83l3.59 3.58L18 7l-6-6-6 6 1.41 1.41z"/></svg>
+          <span class="btn btn-primary btn-lg">Upload Image</span>
+          <span class="drop-hint">or drop a file, or paste with <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+          <span class="drop-formats">PNG, JPG or WebP</span>
+        </div>
+      </label>
+
+      <div class="start-modes">
+        <span class="muted small">Or make a:</span>
+        <button class="chip" data-start="passport">🪪 Passport photo</button>
+        <button class="chip" data-start="sticker">😀 Sticker</button>
+      </div>
+
+      <div class="quality-row">
+        <label for="modelSelect">Quality:</label>
+        <select id="modelSelect">
+          <option value="isnet_fp16">Best quality (~80 MB first-time download)</option>
+          <option value="isnet_quint8">Fast (~40 MB first-time download)</option>
+        </select>
+      </div>
+      <div id="modelCard" class="model-card" hidden>
+        <div class="model-card-icon" aria-hidden="true">🧠</div>
+        <div class="model-card-body">
+          <div class="model-card-title" id="modelTitle">AI model</div>
+          <div class="model-card-sub" id="modelSub"></div>
+          <div class="progress small-progress" id="modelProgressWrap" hidden><div id="modelProgress" class="progress-bar"></div></div>
+        </div>
+        <div class="model-card-actions">
+          <button class="btn btn-outline btn-sm" id="modelDownloadBtn" hidden>Download</button>
+          <button class="btn btn-ghost btn-sm" id="modelCancelBtn" hidden>Cancel</button>
+          <button class="btn btn-ghost btn-sm danger" id="modelDeleteBtn" hidden>🗑 Delete</button>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature"><b>🔒 Private</b><span>Processing runs on your device. Nothing is sent to a server.</span></div>
+        <div class="feature"><b>🎨 New backgrounds</b><span>Pick any colour, blur the original, or upload your own background.</span></div>
+        <div class="feature"><b>✏️ Touch up</b><span>Erase or restore areas with a brush or the magic wand.</span></div>
+        <div class="feature"><b>⬇️ Full quality</b><span>Download as transparent PNG or JPG, free.</span></div>
+        <div class="feature"><b>🪪 Passport photos</b><span>35×45 mm, 2×2 in and more, with a printable 4×6 or A4 sheet.</span></div>
+        <div class="feature"><b>😀 Sticker maker</b><span>Add an outline and shadow, download a WhatsApp-ready sticker.</span></div>
+      </div>
+    </section>
+
+    <!-- ================= PROCESSING VIEW ================= -->
+    <section id="processingView" class="processing-view" hidden>
+      <div class="processing-card">
+        <img id="processingPreview" alt="" />
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="processingText">Preparing…</p>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+        <p class="muted small" id="processingSub">The AI model downloads once, then it stays on your device.</p>
+      </div>
+      <!-- ============ AD SLOT: PROCESSING (shown while user waits) ============ -->
+      <div class="ad-wrap ad-processing">
+        <div class="ad-slot" data-ad-slot="processing" data-ad-format="rectangle">
+          <!-- Paste ad unit code for the PROCESSING slot here (e.g. 300x250) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EDITOR VIEW ================= -->
+    <section id="editorView" class="editor-view" hidden>
+      <div class="editor-main">
+        <div id="uncertainBar" class="notice" hidden>
+          <span class="notice-text">⚠ The AI wasn't sure about part of this image, so it looks faded. What should we do with it?</span>
+          <span class="notice-actions">
+            <button class="btn btn-primary btn-sm" id="uncertainKeepBtn">Keep it</button>
+            <button class="btn btn-outline btn-sm" id="uncertainRemoveBtn">Remove it</button>
+            <button class="icon-btn notice-close" id="uncertainCloseBtn" title="Dismiss">✕</button>
+          </span>
+        </div>
+        <div class="stage-toolbar">
+          <div class="group">
+            <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶</button>
+            <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
+          </div>
+          <div class="group">
+            <button class="icon-btn" id="zoomOutBtn" title="Zoom out">−</button>
+            <button class="text-btn" id="zoomFitBtn" title="Fit to screen">Fit</button>
+            <button class="icon-btn" id="zoomInBtn" title="Zoom in">+</button>
+          </div>
+          <div class="group">
+            <button class="text-btn" id="compareBtn" title="Hold to see the original">👁 Hold to compare</button>
+          </div>
+        </div>
+        <div id="stage" class="stage">
+          <div id="stageInner" class="stage-inner">
+            <div id="canvasWrap" class="canvas-wrap">
+              <canvas id="viewCanvas" class="checker"></canvas>
+              <div id="cropOverlay" class="crop-overlay" hidden>
+                <div id="cropBox" class="crop-box">
+                  <span class="h h-nw" data-h="nw"></span><span class="h h-n" data-h="n"></span><span class="h h-ne" data-h="ne"></span>
+                  <span class="h h-w" data-h="w"></span><span class="h h-e" data-h="e"></span>
+                  <span class="h h-sw" data-h="sw"></span><span class="h h-s" data-h="s"></span><span class="h h-se" data-h="se"></span>
+                  <div class="head-guide" aria-hidden="true"><span>Head</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="brushCursor" class="brush-cursor" hidden></div>
+      </div>
+
+      <aside class="editor-panel">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="bg" role="tab"><span>🎨</span>Background</button>
+          <button class="tab" data-tab="edit" role="tab"><span>🧽</span>Erase</button>
+          <button class="tab" data-tab="crop" role="tab"><span>✂️</span>Crop</button>
+          <button class="tab" data-tab="sticker" role="tab"><span>😀</span>Sticker</button>
+          <button class="tab" data-tab="passport" role="tab"><span>🪪</span>Passport</button>
+        </div>
+
+        <!-- Background tab -->
+        <div class="tab-panel" data-panel="bg">
+          <div class="bg-options">
+            <button class="swatch swatch-transparent active" data-bg="transparent" title="Transparent"></button>
+            <button class="swatch" data-bg="#ffffff" style="--c:#ffffff" title="White"></button>
+            <button class="swatch" data-bg="#000000" style="--c:#000000" title="Black"></button>
+            <button class="swatch" data-bg="#ef4444" style="--c:#ef4444" title="Red"></button>
+            <button class="swatch" data-bg="#f59e0b" style="--c:#f59e0b" title="Amber"></button>
+            <button class="swatch" data-bg="#22c55e" style="--c:#22c55e" title="Green"></button>
+            <button class="swatch" data-bg="#3b82f6" style="--c:#3b82f6" title="Blue"></button>
+            <button class="swatch" data-bg="#8b5cf6" style="--c:#8b5cf6" title="Purple"></button>
+            <button class="swatch" data-bg="#ec4899" style="--c:#ec4899" title="Pink"></button>
+            <button class="swatch" data-bg="#e5e7eb" style="--c:#e5e7eb" title="Light grey"></button>
+            <label class="swatch swatch-picker" title="Custom colour">
+              <input type="color" id="colorPicker" value="#4f46e5" />
+            </label>
+          </div>
+
+          <div class="panel-row">
+            <label class="btn btn-outline btn-block">
+              🖼 Upload background image
+              <input type="file" id="bgFileInput" accept="image/png,image/jpeg,image/webp" hidden />
+            </label>
+          </div>
+          <div class="panel-row">
+            <button class="btn btn-outline btn-block" id="blurBgBtn">🌫 Blur original background</button>
+          </div>
+          <div class="panel-row" id="blurRow" hidden>
+            <label class="slider-label">Blur amount <input type="range" id="blurAmount" min="2" max="40" value="12" /></label>
+          </div>
+        </div>
+
+        <!-- Edit tab -->
+        <div class="tab-panel" data-panel="edit" hidden>
+          <div class="tool-grid">
+            <button class="tool active" data-tool="erase"><span>🧽</span>Erase</button>
+            <button class="tool" data-tool="restore"><span>🖌</span>Restore</button>
+            <button class="tool" data-tool="object" title="Click an object to keep it solid or remove it"><span>🎯</span>Object</button>
+            <button class="tool" data-tool="wand" title="Magic wand: select by colour"><span>🪄</span>Wand</button>
+            <button class="tool" data-tool="move"><span>✋</span>Move</button>
+          </div>
+
+          <div class="tool-opts" data-for="brush">
+            <label class="slider-label">Brush size <span id="brushSizeVal">40</span><input type="range" id="brushSize" min="2" max="300" value="40" /></label>
+            <label class="slider-label">Softness <input type="range" id="brushSoft" min="0" max="100" value="30" /></label>
+          </div>
+          <div class="tool-opts" data-for="wand" hidden>
+            <div class="seg">
+              <button class="seg-btn active" data-wand="remove">Remove area</button>
+              <button class="seg-btn" data-wand="keep">Keep area</button>
+            </div>
+            <label class="slider-label">Tolerance <span id="tolVal">32</span><input type="range" id="wandTol" min="1" max="120" value="32" /></label>
+            <p class="muted small">Click a colour region in the image to remove (or keep) all connected, similar pixels.</p>
+          </div>
+          <div class="tool-opts" data-for="object" hidden>
+            <div class="seg">
+              <button class="seg-btn active" data-obj="keep">Keep object</button>
+              <button class="seg-btn" data-obj="remove">Remove object</button>
+            </div>
+            <p class="muted small">Click a faded or unwanted object in the image. <b>Keep</b> makes it fully solid, <b>Remove</b> deletes it completely.</p>
+          </div>
+          <div class="edge-row">
+            <span class="small">Edges</span>
+            <button class="btn btn-outline btn-sm" id="shrinkEdgeBtn" title="Trim the outline to remove dark/coloured fringes">− Shrink</button>
+            <button class="btn btn-outline btn-sm" id="growEdgeBtn" title="Expand the outline slightly">+ Grow</button>
+          </div>
+          <p class="muted small tip">Tip: zoom in for fine edges. On touch screens use <b>Move</b> to pan.</p>
+          <button class="btn btn-ghost btn-block" id="resetMaskBtn">↺ Reset to automatic result</button>
+        </div>
+
+        <!-- Crop tab -->
+        <div class="tab-panel" data-panel="crop" hidden>
+          <div class="ratio-grid">
+            <button class="ratio active" data-ratio="free">Free</button>
+            <button class="ratio" data-ratio="original">Original</button>
+            <button class="ratio" data-ratio="1">1:1</button>
+            <button class="ratio" data-ratio="0.8">4:5</button>
+            <button class="ratio" data-ratio="0.75">3:4</button>
+            <button class="ratio" data-ratio="1.7778">16:9</button>
+            <button class="ratio" data-ratio="0.5625">9:16</button>
+            <button class="ratio" data-ratio="0.7778" title="Passport photo 35×45 mm">Passport</button>
+          </div>
+          <p class="muted small crop-size">Crop size: <b id="cropSize">–</b></p>
+          <div class="btn-pair">
+            <button class="btn btn-outline" id="rotateLeftBtn" title="Rotate left">⟲ Rotate</button>
+            <button class="btn btn-outline" id="rotateRightBtn" title="Rotate right">⟳ Rotate</button>
+          </div>
+          <div class="btn-pair">
+            <button class="btn btn-ghost" id="cropCancelBtn">Cancel</button>
+            <button class="btn btn-primary" id="cropApplyBtn">✓ Apply crop</button>
+          </div>
+          <p class="muted small tip">Drag the box or its corners. Drag outside the box to draw a new one. <kbd>Enter</kbd> applies, <kbd>Esc</kbd> cancels.</p>
+        </div>
+
+        <!-- Sticker tab -->
+        <div class="tab-panel" data-panel="sticker" hidden>
+          <div class="sticker-preview checker"><canvas id="stickerPreview" width="560" height="560"></canvas></div>
+          <label class="slider-label">Outline thickness <span id="outlineVal">5</span><input type="range" id="outlineSize" min="0" max="10" value="5" /></label>
+          <div class="mini-swatches">
+            <span class="small">Outline colour</span>
+            <button class="mini-swatch active" data-outline="#ffffff" style="--c:#ffffff" title="White"></button>
+            <button class="mini-swatch" data-outline="#000000" style="--c:#000000" title="Black"></button>
+            <button class="mini-swatch" data-outline="#facc15" style="--c:#facc15" title="Yellow"></button>
+            <button class="mini-swatch" data-outline="#ec4899" style="--c:#ec4899" title="Pink"></button>
+            <label class="mini-swatch swatch-picker" title="Custom colour"><input type="color" id="outlinePicker" value="#22c55e" /></label>
+          </div>
+          <label class="check"><input type="checkbox" id="stickerShadow" checked /> Drop shadow</label>
+          <button class="btn btn-primary btn-block" id="stickerWaBtn">⬇ WhatsApp sticker (512×512)</button>
+          <button class="btn btn-outline btn-block" id="stickerPngBtn">⬇ Sticker PNG (full size)</button>
+          <p class="muted small tip">WhatsApp Web / Desktop: open a chat → 😊 → Stickers → <b>Create</b> and pick the file. On phones, add it with a sticker maker app.</p>
+        </div>
+
+        <!-- Passport tab -->
+        <div class="tab-panel" data-panel="passport" hidden>
+          <label class="field">Photo size
+            <select id="ppPreset">
+              <option value="35x45">35×45 mm — Nigeria, UK, EU/Schengen, most passports</option>
+              <option value="51x51">2×2 in (51×51 mm) — US passport &amp; visa, India visa</option>
+              <option value="50x70">50×70 mm — Canada passport</option>
+              <option value="33x48">33×48 mm — China visa</option>
+            </select>
+          </label>
+          <div class="mini-swatches">
+            <span class="small">Background</span>
+            <button class="mini-swatch active" data-pp="#ffffff" style="--c:#ffffff" title="White"></button>
+            <button class="mini-swatch" data-pp="#f1f1f1" style="--c:#f1f1f1" title="Off-white"></button>
+            <button class="mini-swatch" data-pp="#d6e6f5" style="--c:#d6e6f5" title="Light blue"></button>
+            <button class="mini-swatch" data-pp="#dcdcdc" style="--c:#dcdcdc" title="Light grey"></button>
+          </div>
+          <p class="muted small tip">Drag or resize the frame so the head fills the dashed oval — top of hair at the top, chin at the bottom.</p>
+          <button class="btn btn-ghost btn-sm" id="ppAutoBtn">↺ Auto-position again</button>
+          <button class="btn btn-primary btn-block" id="ppPhotoBtn">⬇ Download photo (JPG, 300 dpi)</button>
+          <label class="field">Print sheet
+            <select id="ppSheet">
+              <option value="4x6">4×6 in photo paper</option>
+              <option value="a4">A4 paper</option>
+            </select>
+          </label>
+          <button class="btn btn-outline btn-block" id="ppSheetBtn">🖨 Download print sheet</button>
+          <p class="muted small tip">Rules differ by country and change over time — check the official requirements (e.g. the Nigeria Immigration Service) before printing. Print at 100% / "actual size".</p>
+        </div>
+
+        <div class="download-box">
+          <button class="btn btn-primary btn-block btn-lg" id="downloadBtn">⬇ Download</button>
+          <div class="format-row">
+            <label><input type="radio" name="fmt" value="png" checked /> PNG</label>
+            <label><input type="radio" name="fmt" value="jpg" /> JPG</label>
+            <span class="muted small" id="sizeLabel"></span>
+          </div>
+          <button class="btn btn-ghost btn-block" id="newImageBtn">＋ New image</button>
+        </div>
+
+        <!-- ============ AD SLOT: SIDEBAR (300x250) ============ -->
+        <div class="ad-wrap ad-sidebar">
+          <div class="ad-slot" data-ad-slot="sidebar" data-ad-format="rectangle">
+            <!-- Paste ad unit code for the SIDEBAR slot here (300x250) -->
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= HOW IT WORKS / SEO CONTENT ================= -->
+    <section class="content-section">
+      <h2>How to remove a background</h2>
+      <ol class="steps">
+        <li><b>Upload</b> a photo — people, products, animals, cars, logos.</li>
+        <li><b>Wait a few seconds</b> while the AI cuts out the subject on your device.</li>
+        <li><b>Pick a new background</b> or keep it transparent, touch up edges if needed.</li>
+        <li><b>Download</b> your image in full quality.</li>
+      </ol>
+
+      <!-- ============ AD SLOT: IN-CONTENT ============ -->
+      <div class="ad-wrap ad-content">
+        <div class="ad-slot" data-ad-slot="content" data-ad-format="auto">
+          <!-- Paste ad unit code for the IN-CONTENT slot here (responsive) -->
+        </div>
+      </div>
+
+      <h2>Frequently asked questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. There are no credits, sign-ups or watermarks.</p></details>
+      <details><summary>Are my images uploaded?</summary><p>No. The background removal model runs inside your browser. Your images stay on your device and are never sent to our server.</p></details>
+      <details><summary>Why does it download an AI model?</summary><p>The AI that removes backgrounds runs on your own device, so your photos never have to be uploaded. The model (about 40–80 MB) is downloaded once and saved in your browser. After that, nothing is downloaded again. You can delete it any time with the <b>Delete</b> button on the AI model card.</p></details>
+      <details><summary>How do I make a passport photo?</summary><p>Choose <b>Passport photo</b>, upload a clear front-facing photo with your shoulders visible, pick your photo size and background colour, adjust the frame so your head fits the oval, then download a single photo or a print sheet for 4×6 photo paper or A4.</p></details>
+      <details><summary>How do I make a WhatsApp sticker?</summary><p>Choose <b>Sticker</b>, upload a photo, pick an outline and download the 512×512 WhatsApp sticker. On WhatsApp Web or Desktop, open the sticker panel and choose <b>Create</b> to add it.</p></details>
+      <details><summary>What image size can I use?</summary><p>Large photos work. Very large images are scaled to a maximum of 4000 pixels on the longest side to keep your browser responsive.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> ClearBG · <a href="/privacy.html">Privacy Policy</a> · <a href="https://github.com/YOUR-USERNAME/YOUR-REPO" rel="noopener" target="_blank">Source code (AGPL-3.0)</a></p>
+    <p class="muted small">Background removal powered by <a href="https://github.com/imgly/background-removal-js" rel="noopener" target="_blank">@imgly/background-removal</a>.</p>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
